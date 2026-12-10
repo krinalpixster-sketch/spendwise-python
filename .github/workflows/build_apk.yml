@@ -29,7 +29,7 @@ jobs:
       - name: Install Buildozer & Cython
         run: |
           pip install --upgrade pip
-          pip install buildozer cython==0.29.36 virtualenv
+          pip install git+https://github.com/kivy/buildozer.git@master cython==0.29.36 virtualenv
 
       - name: Cache Buildozer global directory
         uses: actions/cache@v4
@@ -40,6 +40,9 @@ jobs:
       - name: Prepare Android SDK & Licenses
         run: |
           sudo chmod -R a+rwx /usr/local/lib/android/sdk
+          mkdir -p /usr/local/lib/android/sdk/tools/bin
+          printf '#!/bin/bash\nexec /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/usr/local/lib/android/sdk "$@"\n' > /usr/local/lib/android/sdk/tools/bin/sdkmanager
+          chmod +x /usr/local/lib/android/sdk/tools/bin/sdkmanager
           yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses || true
           /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
