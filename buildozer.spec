@@ -19,6 +19,7 @@ android.allow_backup = True
 android.accept_sdk_license = True
 android.skip_update = True
 android.sdk_path = /usr/local/lib/android/sdk
+p4a.branch = v2024.01.21
 
 [buildozer]
 log_level = 2
