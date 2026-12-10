@@ -1,0 +1,9 @@
+venv/
+.buildozer/
+bin/
+__pycache__/
+*.pyc
+.pytest_cache/
+spendwise.db
+SpendWise_Statement.csv
+.DS_Store

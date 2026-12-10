@@ -1,0 +1,22 @@
+[app]
+title = SpendWise
+package.name = spendwise
+package.domain = com.spendwise.py
+source.dir = .
+source.include_exts = py,png,jpg,kv,atlas,db
+version = 3.3.1
+
+requirements = python3,kivy,pyjnius,android
+orientation = portrait
+fullscreen = 0
+
+android.permissions = RECEIVE_SMS,READ_SMS,POST_NOTIFICATIONS,INTERNET,USE_BIOMETRIC
+services = smsmonitor:service/main.py
+android.api = 34
+android.minapi = 24
+android.archs = arm64-v8a,armeabi-v7a
+android.allow_backup = True
+
+[buildozer]
+log_level = 2
+warn_on_root = 1
