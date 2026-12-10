@@ -37,12 +37,12 @@ class SpendWiseApp(App):
         self.session_unlocked = not self.app_lock_enabled
 
         self.sm = ScreenManager(transition=SlideTransition(duration=0.2))
-        self.sm.add_widget(LockScreen(name="lock"))
-        self.sm.add_widget(OnboardingScreen(name="onboarding"))
         self.sm.add_widget(DashboardScreen(name="dashboard"))
+        self.sm.add_widget(OnboardingScreen(name="onboarding"))
         self.sm.add_widget(InsightsScreen(name="insights"))
         self.sm.add_widget(RecurringScreen(name="recurring"))
         self.sm.add_widget(SettingsScreen(name="settings"))
+        self.sm.add_widget(LockScreen(name="lock"))
 
         if self.db.get_setting("onboarding_done", "0") != "1":
             self.sm.current = "onboarding"

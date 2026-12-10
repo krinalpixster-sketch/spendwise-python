@@ -3,6 +3,7 @@ Biometric / PIN App Lock Screen for SpendWise (Python / Kivy Edition).
 """
 
 from kivy.app import App
+from kivy.clock import Clock
 from kivy.graphics import Color, Rectangle
 from kivy.metrics import dp
 from kivy.uix.boxlayout import BoxLayout
@@ -17,7 +18,7 @@ from ui_theme import get_palette
 class LockScreen(Screen):
     def on_enter(self, *_):
         self.render()
-        self.unlock()
+        Clock.schedule_once(lambda *_: self.unlock(), 0.15)
 
     def render(self):
         self.clear_widgets()
