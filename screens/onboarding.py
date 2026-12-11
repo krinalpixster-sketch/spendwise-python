@@ -113,3 +113,4 @@ class OnboardingScreen(Screen):
         app.db.set_setting("onboarding_done", "1")
         app.request_permissions_and_sync()
         app.sm.current = "dashboard"
+        app.check_for_app_update()

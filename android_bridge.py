@@ -186,3 +186,100 @@ def authenticate_biometric(on_success, on_failure=None) -> None:
     except Exception as exc:
         if on_failure:
             on_failure(str(exc))
+
+
+def download_and_install_apk(apk_url: str, filename: str = "SpendWise-Update.apk", on_progress=None, on_complete=None, on_error=None) -> None:
+    """
+    Downloads an APK via Android DownloadManager with live progress polling,
+    then launches the Android Package Installer. Falls back to browser URL on error/desktop.
+    """
+    if not is_android():
+        import webbrowser
+        webbrowser.open(apk_url)
+        if on_complete:
+            on_complete()
+        return
+
+    try:
+        from jnius import autoclass
+        from kivy.clock import Clock
+
+        PythonActivity = autoclass("org.kivy.android.PythonActivity")
+        Context = autoclass("android.content.Context")
+        DownloadManager = autoclass("android.app.DownloadManager")
+        DownloadRequest = autoclass("android.app.DownloadManager$Request")
+        DownloadQuery = autoclass("android.app.DownloadManager$Query")
+        Environment = autoclass("android.os.Environment")
+        Intent = autoclass("android.content.Intent")
+        Uri = autoclass("android.net.Uri")
+
+        activity = PythonActivity.mActivity
+        dm = activity.getSystemService(Context.DOWNLOAD_SERVICE)
+
+        req = DownloadRequest(Uri.parse(apk_url))
+        req.setTitle("SpendWise Update")
+        req.setDescription("Downloading latest SpendWise APK...")
+        req.setNotificationVisibility(DownloadManager.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+        req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, filename)
+        req.setMimeType("application/vnd.android.package-archive")
+
+        download_id = dm.enqueue(req)
+
+        def _poll(dt):
+            try:
+                q = DownloadQuery()
+                q.setFilterById(download_id)
+                cursor = dm.query(q)
+                if cursor is not None and cursor.moveToFirst():
+                    status_idx = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
+                    dl_idx = cursor.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)
+                    tot_idx = cursor.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)
+                    status = cursor.getInt(status_idx)
+                    dl_bytes = cursor.getLong(dl_idx)
+                    tot_bytes = cursor.getLong(tot_idx)
+                    cursor.close()
+
+                    if tot_bytes > 0 and on_progress:
+                        on_progress(min(1.0, float(dl_bytes) / float(tot_bytes)))
+
+                    if status == DownloadManager.STATUS_SUCCESSFUL:
+                        if on_progress:
+                            on_progress(1.0)
+                        try:
+                            apk_uri = dm.getUriForDownloadedFile(download_id)
+                            install_intent = Intent(Intent.ACTION_VIEW)
+                            install_intent.setDataAndType(apk_uri, "application/vnd.android.package-archive")
+                            install_intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            activity.startActivity(install_intent)
+                        except Exception:
+                            activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(apk_url)))
+                        if on_complete:
+                            on_complete()
+                        return False
+
+                    if status == DownloadManager.STATUS_FAILED:
+                        if on_error:
+                            on_error("Download failed. Opening in browser...")
+                        activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(apk_url)))
+                        return False
+                elif cursor is not None:
+                    cursor.close()
+            except Exception as exc:
+                if on_error:
+                    on_error(str(exc))
+                return False
+            return True
+
+        Clock.schedule_interval(_poll, 0.5)
+    except Exception:
+        try:
+            from jnius import autoclass
+            Intent = autoclass("android.content.Intent")
+            Uri = autoclass("android.net.Uri")
+            PythonActivity = autoclass("org.kivy.android.PythonActivity")
+            PythonActivity.mActivity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(apk_url)))
+            if on_complete:
+                on_complete()
+        except Exception as exc:
+            if on_error:
+                on_error(str(exc))

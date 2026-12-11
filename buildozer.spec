@@ -4,13 +4,13 @@ package.name = spendwise
 package.domain = com.spendwise.py
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas,db
-version = 3.3.1
+version = 3.3.2
 
 requirements = python3,kivy,pyjnius,android
 orientation = portrait
 fullscreen = 0
 
-android.permissions = RECEIVE_SMS,READ_SMS,POST_NOTIFICATIONS,INTERNET,USE_BIOMETRIC
+android.permissions = RECEIVE_SMS,READ_SMS,POST_NOTIFICATIONS,INTERNET,USE_BIOMETRIC,REQUEST_INSTALL_PACKAGES
 services = smsmonitor:service/main.py
 android.api = 34
 android.minapi = 24

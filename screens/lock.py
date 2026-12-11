@@ -51,5 +51,6 @@ class LockScreen(Screen):
             app.session_unlocked = True
             app.sync_inbox_sms()
             app.sm.current = "dashboard"
+            app.check_for_app_update()
 
         authenticate_biometric(_ok)

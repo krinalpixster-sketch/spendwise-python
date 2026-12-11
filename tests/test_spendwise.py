@@ -5,6 +5,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from app_version import APP_VERSION, parse_version
 from database import SpendWiseDB
 from sms_parser import extract_bank_source, parse_sms
 
@@ -51,3 +52,9 @@ def test_sqlite_crud_and_recurring_bills(tmp_path):
     assert db.get_total_recurring_bills() == 199.0
     assert db.delete_recurring_bill(bill_id) is True
     assert db.delete_expense(exp_id) is True
+
+
+def test_version_comparison():
+    assert parse_version("v3.3.2-py") == (3, 3, 2)
+    assert parse_version("v3.4.0-py") > parse_version(APP_VERSION)
+    assert parse_version("v3.3.1-py") < parse_version("v3.3.2-py")

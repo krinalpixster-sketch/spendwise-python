@@ -16,6 +16,7 @@ from kivy.uix.screenmanager import Screen
 from kivy.uix.scrollview import ScrollView
 
 from android_bridge import has_sms_permissions, open_app_settings
+from app_version import APP_VERSION
 from screens.widgets import FintechTextInput, IconPillButton, RoundedCard, show_fintech_modal
 from sms_parser import extract_bank_source
 from ui_theme import format_inr, get_palette
@@ -189,7 +190,7 @@ class SettingsScreen(Screen):
         body.add_widget(c_data)
 
         # 4. Version Footer
-        body.add_widget(Label(text="v3.3.1-py", color=p["text_muted"], bold=True, font_size=dp(13), size_hint_y=None, height=dp(40)))
+        body.add_widget(Label(text=f"v{APP_VERSION}-py", color=p["text_muted"], bold=True, font_size=dp(13), size_hint_y=None, height=dp(40)))
 
         scroll.add_widget(body)
         root.add_widget(scroll)
