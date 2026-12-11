@@ -4,7 +4,7 @@ package.name = spendwise
 package.domain = com.spendwise.py
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas,db
-version = 3.3.2
+version = 3.3.3
 
 requirements = python3,kivy,pyjnius,android
 orientation = portrait

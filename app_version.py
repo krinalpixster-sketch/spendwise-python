@@ -4,10 +4,11 @@ App Version & Over-The-Air GitHub Release Update Checker for SpendWise (Python).
 
 import json
 import re
+import ssl
 import urllib.request
 from typing import Optional, Tuple
 
-APP_VERSION = "3.3.2"
+APP_VERSION = "3.3.3"
 GITHUB_REPO = "krinalpixster-sketch/spendwise-python"
 LATEST_RELEASE_API = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
 
@@ -18,19 +19,28 @@ def parse_version(tag: str) -> Tuple[int, ...]:
     return tuple(int(n) for n in nums[:3]) if nums else (0,)
 
 
+def _fetch_json(url: str, timeout_sec: int = 6) -> dict:
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "SpendWise-Python", "Accept": "application/vnd.github+json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        # Android python-for-android builds sometimes lack system CA bundle paths for urllib
+        ctx = ssl._create_unverified_context()
+        with urllib.request.urlopen(req, timeout=timeout_sec, context=ctx) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+
 def check_for_update(timeout_sec: int = 6) -> Optional[dict]:
     """
     Checks GitHub Releases for a newer SpendWise Python APK.
     Returns dict with version, tag, apk_url, notes if newer; else None.
     """
     try:
-        req = urllib.request.Request(
-            LATEST_RELEASE_API,
-            headers={"User-Agent": "SpendWise-Python", "Accept": "application/vnd.github+json"},
-        )
-        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-
+        data = _fetch_json(LATEST_RELEASE_API, timeout_sec=timeout_sec)
         tag = data.get("tag_name", "")
         remote_ver = parse_version(tag)
         local_ver = parse_version(APP_VERSION)
