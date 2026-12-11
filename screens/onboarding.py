@@ -9,7 +9,7 @@ from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
 from kivy.uix.screenmanager import Screen
 
-from screens.widgets import PillButton, RoundedCard
+from screens.widgets import IconPillButton, PillButton, RoundedCard, VectorIcon
 from ui_theme import get_palette
 
 
@@ -70,7 +70,11 @@ class OnboardingScreen(Screen):
         root.add_widget(top)
 
         # Center card
+        slide_icons = ("bell", "target", "shield")
         card = RoundedCard(bg_color=p["surface"], border_color=p["border"], radius_dp=24, orientation="vertical", padding=dp(24), spacing=dp(14))
+        icon_badge = RoundedCard(bg_color=p["accent_soft"], border_color=None, radius_dp=18, size_hint=(None, None), size=(dp(56), dp(56)), pos_hint={"center_x": 0.5})
+        icon_badge.add_widget(VectorIcon(slide_icons[self.step], p["accent_indigo"], icon_size_dp=26))
+        card.add_widget(icon_badge)
         lbl_badge = Label(text=badge, color=p["accent_emerald"], bold=True, font_size=dp(12), size_hint_y=None, height=dp(24))
         lbl_head = Label(text=heading, color=p["text_primary"], bold=True, font_size=dp(22), halign="center", valign="middle", size_hint_y=None, height=dp(72))
         lbl_head.bind(size=lbl_head.setter("text_size"))
@@ -107,5 +111,5 @@ class OnboardingScreen(Screen):
     def finish_onboarding(self):
         app = App.get_running_app()
         app.db.set_setting("onboarding_done", "1")
-        app.sync_inbox_sms()
+        app.request_permissions_and_sync()
         app.sm.current = "dashboard"

@@ -20,17 +20,63 @@ def is_android() -> bool:
     return platform == "android"
 
 
-def request_sms_and_notif_permissions() -> None:
+def has_sms_permissions() -> bool:
+    """Checks if READ_SMS and RECEIVE_SMS are granted on Android."""
     if not is_android():
+        return True
+    try:
+        from android.permissions import Permission, check_permission
+        return bool(check_permission(Permission.READ_SMS) and check_permission(Permission.RECEIVE_SMS))
+    except Exception:
+        return True
+
+
+def request_sms_and_notif_permissions(on_denied=None, on_granted=None) -> None:
+    if not is_android():
+        if on_granted:
+            on_granted()
         return
     try:
         from android.permissions import Permission, request_permissions
+        from kivy.clock import Clock
+
         perms = [Permission.RECEIVE_SMS, Permission.READ_SMS]
         if hasattr(Permission, "POST_NOTIFICATIONS"):
             perms.append(Permission.POST_NOTIFICATIONS)
-        request_permissions(perms)
+
+        def _callback(permissions, grants):
+            denied = [p for p, g in zip(permissions, grants) if not g]
+            sms_denied = any("SMS" in str(p) for p in denied)
+            if sms_denied or denied:
+                if on_denied:
+                    Clock.schedule_once(lambda *_: on_denied(denied), 0)
+            elif on_granted:
+                Clock.schedule_once(lambda *_: on_granted(), 0)
+
+        request_permissions(perms, _callback)
     except Exception:
         pass
+
+
+def open_app_settings() -> bool:
+    """Opens Android App Info / Permissions settings page so user can grant denied permissions."""
+    if not is_android():
+        return False
+    try:
+        from jnius import autoclass
+        PythonActivity = autoclass("org.kivy.android.PythonActivity")
+        Intent = autoclass("android.content.Intent")
+        Settings = autoclass("android.provider.Settings")
+        Uri = autoclass("android.net.Uri")
+
+        activity = PythonActivity.mActivity
+        uri = Uri.fromParts("package", activity.getPackageName(), None)
+        intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, uri)
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        activity.startActivity(intent)
+        return True
+    except Exception:
+        return False
 
 
 def read_recent_sms_inbox(hours: int = 48) -> List[Tuple[str, float]]:

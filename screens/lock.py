@@ -11,7 +11,7 @@ from kivy.uix.label import Label
 from kivy.uix.screenmanager import Screen
 
 from android_bridge import authenticate_biometric
-from screens.widgets import PillButton, RoundedCard
+from screens.widgets import IconPillButton, PillButton, RoundedCard, VectorIcon
 from ui_theme import get_palette
 
 
@@ -32,11 +32,13 @@ class LockScreen(Screen):
         root.bind(pos=lambda _, v: setattr(self._bg, "pos", v), size=lambda _, v: setattr(self._bg, "size", v))
 
         card = RoundedCard(bg_color=p["surface"], border_color=p["border"], radius_dp=24, orientation="vertical", padding=dp(24), spacing=dp(14))
-        card.add_widget(Label(text="LOCKED", color=p["accent_indigo"], bold=True, font_size=dp(13), size_hint_y=None, height=dp(24)))
+        icon_badge = RoundedCard(bg_color=p["accent_soft"], border_color=None, radius_dp=18, size_hint=(None, None), size=(dp(56), dp(56)), pos_hint={"center_x": 0.5})
+        icon_badge.add_widget(VectorIcon("lock", p["accent_indigo"], icon_size_dp=26))
+        card.add_widget(icon_badge)
         card.add_widget(Label(text="SpendWise is Locked", color=p["text_primary"], bold=True, font_size=dp(22), size_hint_y=None, height=dp(36)))
         card.add_widget(Label(text="Verify with Fingerprint, Face, or Device PIN to view your financial ledger.", color=p["text_secondary"], font_size=dp(13), halign="center"))
 
-        btn_unlock = PillButton(text="Unlock Now", bg_color=p["accent_indigo"], text_color=p["white"], size_hint_y=None, height=dp(48), font_size=dp(15))
+        btn_unlock = IconPillButton(icon_name="lock", text="Unlock Now", bg_color=p["accent_indigo"], icon_color=p["white"], text_color=p["white"], radius_dp=16, icon_size_dp=17, font_size_dp=15, size_hint_y=None, height=dp(48))
         btn_unlock.bind(on_release=lambda *_: self.unlock())
         card.add_widget(btn_unlock)
         root.add_widget(card)

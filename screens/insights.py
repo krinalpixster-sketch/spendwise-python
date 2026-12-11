@@ -21,7 +21,7 @@ from kivy.uix.screenmanager import Screen
 from kivy.uix.scrollview import ScrollView
 from kivy.uix.widget import Widget
 
-from screens.widgets import PillButton, RoundedCard, SleekProgressBar
+from screens.widgets import IconPillButton, PillButton, RoundedCard, SleekProgressBar
 from ui_theme import format_inr, get_palette
 
 
@@ -47,16 +47,26 @@ class InsightsScreen(Screen):
         root.bind(pos=lambda _, v: setattr(self._bg, "pos", v), size=lambda _, v: setattr(self._bg, "size", v))
 
         # Top Bar
-        bar = BoxLayout(size_hint_y=None, height=dp(54), padding=[dp(16), dp(8)], spacing=dp(10))
-        btn_back = PillButton(text="< Back", bg_color=p["surface"], text_color=p["text_primary"], border_color=p["border"], size_hint=(None, 1), width=dp(78), font_size=dp(12))
+        bar = BoxLayout(size_hint_y=None, height=dp(56), padding=[dp(16), dp(8)], spacing=dp(12))
+        btn_back = IconPillButton(
+            icon_name="back",
+            bg_color=p["surface"],
+            icon_color=p["text_primary"],
+            border_color=p["border"],
+            radius_dp=14,
+            icon_size_dp=17,
+            size_hint=(None, 1),
+            width=dp(42),
+        )
         btn_back.bind(on_release=lambda *_: setattr(app.sm, "current", "dashboard"))
-        lbl_title = Label(text="Insights", color=p["text_primary"], font_size=dp(20), bold=True, halign="left")
+        lbl_title = Label(text="Insights", color=p["text_primary"], font_size=dp(21), bold=True, halign="left")
         lbl_title.bind(size=lbl_title.setter("text_size"))
         month_lbl = datetime.strptime(sel_ym, "%Y-%m").strftime("%b %Y")
-        lbl_pill = Label(text=month_lbl, color=p["accent_indigo"], bold=True, font_size=dp(12), size_hint_x=None, width=dp(80))
+        pill_m = RoundedCard(bg_color=p["accent_soft"], border_color=None, radius_dp=12, size_hint=(None, 1), width=dp(84))
+        pill_m.add_widget(Label(text=month_lbl, color=p["accent_indigo"], bold=True, font_size=dp(12)))
         bar.add_widget(btn_back)
         bar.add_widget(lbl_title)
-        bar.add_widget(lbl_pill)
+        bar.add_widget(pill_m)
         root.add_widget(bar)
 
         scroll = ScrollView(do_scroll_x=False, bar_width=0)
